@@ -39,12 +39,12 @@
 | password_hash | VARCHAR(255) | — | 비밀번호 해시값 (원문 저장 금지) |
 | name | VARCHAR(100) | — | 회원 이름 |
 | role | VARCHAR(20) | — | 회원 역할 (CUSTOMER / OWNER, 기본값: CUSTOMER) |
-| created_at | TIMESTAMP | — | 가입 시각 |
+| created_at | TIMESTAMP | — | 계정 생성 시각 |
 | updated_at | TIMESTAMP | — | 회원 정보 수정 시각 |
 
 Spring Security의 PasswordEncoder를 이용해 비밀번호를 해시 처리함.
 
-role은 문자열 Enum으로 저장함. 일반 회원가입은 CUSTOMER로 생성하며 OWNER는 사전 등록함. 클라이언트의 역할 지정·변경은 허용하지 않음.
+role은 문자열 Enum으로 저장함. 고객 계정은 CUSTOMER, 사장님 계정은 OWNER로 사전 등록함. 클라이언트의 역할 지정·변경은 허용하지 않음.
 
 회원의 주소는 별도 저장하지 않으며 배달 주소는 orders에 저장함.
 

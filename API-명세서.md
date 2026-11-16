@@ -4,12 +4,13 @@
 
 - 기본 경로: /api
 - 요청·응답 본문: application/json, UTF-8
+- 고객·사장님 계정은 사전 등록함.
 - 인증: Spring Security 세션 쿠키(JSESSIONID) 방식 가정함. 로그인 이후 쿠키를 함께 전송함.
-- 회원가입·로그인 외 API는 인증 필요함. CUSTOMER와 OWNER 권한은 서버에서 검증함.
+- 로그인 외 API는 인증 필요함. CUSTOMER와 OWNER 권한은 서버에서 검증함.
 - 사장님 API는 현재 운영 음식점 1곳의 주문만 대상으로 함. 음식점 ID는 서버 설정으로 결정함.
 - 경로 ID는 양의 정수임. 필수 문자열은 공백만 입력할 수 없음. 명세에 없는 요청 필드는 허용하지 않음.
 - 금액은 원화 정수임. 상태는 PENDING / COOKING / DELIVERING / COMPLETED / CANCELED임.
-- 성공 응답은 아래 명세의 본문을 직접 반환함. 204 응답은 본문 없음.
+- 성공 응답은 아래 명세의 본문을 직접 반환함.
 - 미인증은 401 UNAUTHENTICATED, 역할 불일치는 403 FORBIDDEN임.
 - 고객의 타인 주문 접근은 404 ORDER_NOT_FOUND로 응답함.
 
@@ -42,13 +43,13 @@ fieldErrors는 입력 검증 오류에만 포함함. 잘못된 JSON·타입·필
 
 | 화면 | API |
 | --- | --- |
-| 로그인·역할 분기 | 02 로그인, 04 로그인 회원 조회 |
-| C01 메뉴 | 05 음식점 조회, 06 메뉴 목록 |
-| C02 장바구니 | 06 결과로 메뉴별 가격 × 수량 및 배달비 합산 |
-| C03 주문 확정 | 07 주문 생성 |
-| C04~C09 주문·상태·취소 | 08 내 주문 목록, 09 상세, 10 취소 |
-| O01 가게 주문 목록 | 11 가게 주문 목록 |
-| O02~O06 상세·상태 변경 | 12 상세, 13 접수, 14 배달 시작, 15 배달 완료 |
+| 로그인·역할 분기 | 01 로그인, 02 로그인 회원 조회 |
+| C01 메뉴 | 03 음식점 조회, 04 메뉴 목록 |
+| C02 장바구니 | 04 결과로 메뉴별 가격 × 수량 및 배달비 합산 |
+| C03 주문 확정 | 05 주문 생성 |
+| C04~C09 주문·상태·취소 | 06 내 주문 목록, 07 상세, 08 취소 |
+| O01 가게 주문 목록 | 09 가게 주문 목록 |
+| O02~O06 상세·상태 변경 | 10 상세, 11 접수, 12 배달 시작, 13 배달 완료 |
 
 장바구니 수량 변경·삭제·빈 상태·취소 확인 팝업은 화면에서 처리함. 상태 새로고침은 상세 조회 사용함. 안내 문구·상태별 버튼 표시는 화면에서 상태 코드로 결정함.
 
@@ -56,53 +57,21 @@ fieldErrors는 입력 검증 오류에만 포함함. 잘못된 JSON·타입·필
 
 | 번호 | API | 메서드 | 경로 |
 | --- | --- | --- | --- |
-| 01 | [회원가입](#01-회원가입) | POST | `/api/members` |
-| 02 | [로그인](#02-로그인) | POST | `/api/auth/login` |
-| 03 | [로그아웃](#03-로그아웃) | POST | `/api/auth/logout` |
-| 04 | [로그인 회원 조회](#04-로그인-회원-조회) | GET | `/api/members/me` |
-| 05 | [음식점 정보 조회](#05-음식점-정보-조회) | GET | `/api/restaurants/{restaurantId}` |
-| 06 | [음식점 메뉴 목록 조회](#06-음식점-메뉴-목록-조회) | GET | `/api/restaurants/{restaurantId}/menus` |
-| 07 | [주문 생성](#07-주문-생성) | POST | `/api/orders` |
-| 08 | [내 주문 목록 조회](#08-내-주문-목록-조회) | GET | `/api/orders` |
-| 09 | [내 주문 상세·현재 상태 조회](#09-내-주문-상세현재-상태-조회) | GET | `/api/orders/{orderId}` |
-| 10 | [접수 전 주문 취소](#10-접수-전-주문-취소) | PATCH | `/api/orders/{orderId}/cancel` |
-| 11 | [가게 주문 목록 조회](#11-가게-주문-목록-조회) | GET | `/api/owner/orders` |
-| 12 | [가게 주문 상세 조회](#12-가게-주문-상세-조회) | GET | `/api/owner/orders/{orderId}` |
-| 13 | [주문 접수](#13-주문-접수) | PATCH | `/api/owner/orders/{orderId}/accept` |
-| 14 | [배달 시작](#14-배달-시작) | PATCH | `/api/owner/orders/{orderId}/dispatch` |
-| 15 | [배달 완료](#15-배달-완료) | PATCH | `/api/owner/orders/{orderId}/complete` |
+| 01 | [로그인](#01-로그인) | POST | `/api/auth/login` |
+| 02 | [로그인 회원 조회](#02-로그인-회원-조회) | GET | `/api/members/me` |
+| 03 | [음식점 정보 조회](#03-음식점-정보-조회) | GET | `/api/restaurants/{restaurantId}` |
+| 04 | [음식점 메뉴 목록 조회](#04-음식점-메뉴-목록-조회) | GET | `/api/restaurants/{restaurantId}/menus` |
+| 05 | [주문 생성](#05-주문-생성) | POST | `/api/orders` |
+| 06 | [내 주문 목록 조회](#06-내-주문-목록-조회) | GET | `/api/orders` |
+| 07 | [내 주문 상세·현재 상태 조회](#07-내-주문-상세현재-상태-조회) | GET | `/api/orders/{orderId}` |
+| 08 | [접수 전 주문 취소](#08-접수-전-주문-취소) | PATCH | `/api/orders/{orderId}/cancel` |
+| 09 | [가게 주문 목록 조회](#09-가게-주문-목록-조회) | GET | `/api/owner/orders` |
+| 10 | [가게 주문 상세 조회](#10-가게-주문-상세-조회) | GET | `/api/owner/orders/{orderId}` |
+| 11 | [주문 접수](#11-주문-접수) | PATCH | `/api/owner/orders/{orderId}/accept` |
+| 12 | [배달 시작](#12-배달-시작) | PATCH | `/api/owner/orders/{orderId}/dispatch` |
+| 13 | [배달 완료](#13-배달-완료) | PATCH | `/api/owner/orders/{orderId}/complete` |
 
-## 01. 회원가입
-
-**POST /api/members**
-
-권한: 비로그인
-
-### 요청
-
-```json
-{
-  "loginId": "customer01",
-  "password": "example-password",
-  "name": "홍길동"
-}
-```
-
-loginId: 영문·숫자 4~50자, 대소문자 구분함. password: 8~72 UTF-8 바이트. name: 1~100자.
-
-role은 서버에서 CUSTOMER로 지정함. 가입 후 로그인 필요함. 비밀번호 해시·회원 엔티티는 반환하지 않음.
-
-### 응답
-
-HTTP 201
-
-본문 없음.
-
-### 오류
-
-409 LOGIN_ID_DUPLICATED — 이미 사용 중인 아이디임.
-
-## 02. 로그인
+## 01. 로그인
 
 **POST /api/auth/login**
 
@@ -133,29 +102,7 @@ HTTP 200
 
 401 INVALID_CREDENTIALS — 아이디 또는 비밀번호가 올바르지 않음.
 
-## 03. 로그아웃
-
-**POST /api/auth/logout**
-
-권한: CUSTOMER / OWNER
-
-### 요청
-
-본문 없음.
-
-세션 무효화 및 세션 쿠키 만료 처리함.
-
-### 응답
-
-HTTP 204
-
-본문 없음.
-
-### 오류
-
-공통 오류 규약 적용함.
-
-## 04. 로그인 회원 조회
+## 02. 로그인 회원 조회
 
 **GET /api/members/me**
 
@@ -181,7 +128,7 @@ HTTP 200
 
 공통 오류 규약 적용함.
 
-## 05. 음식점 정보 조회
+## 03. 음식점 정보 조회
 
 **GET /api/restaurants/{restaurantId}**
 
@@ -210,7 +157,7 @@ HTTP 200
 
 404 RESTAURANT_NOT_FOUND — 음식점 없음.
 
-## 06. 음식점 메뉴 목록 조회
+## 04. 음식점 메뉴 목록 조회
 
 **GET /api/restaurants/{restaurantId}/menus**
 
@@ -247,7 +194,7 @@ HTTP 200
 
 404 RESTAURANT_NOT_FOUND — 음식점 없음.
 
-## 07. 주문 생성
+## 05. 주문 생성
 
 **POST /api/orders**
 
@@ -278,7 +225,7 @@ restaurantId: 음식점 ID. items: 1개 이상, menuId 중복 불가. quantity: 
 
 deliveryAddress·addressDetail: 각각 1~255자. contactPhone: 하이픈 선택 입력 가능한 국내 휴대전화 번호(010 및 숫자 8자리), 저장·응답은 010-1234-5678 형식으로 정규화함.
 
-customerId는 인증 회원으로 지정함. 메뉴 소속·활성 여부 확인 후 서버에서 단가·배달비·총액 계산함. 계산 결과는 INT 범위 내여야 함. 주문과 항목을 함께 저장하고 메뉴명·단가·배달 정보를 주문 당시 값으로 보존함. 결제 방식은 PAY_ON_DELIVERY로 지정함. 성공 후 09 상세 조회로 이동함.
+customerId는 인증 회원으로 지정함. 메뉴 소속·활성 여부 확인 후 서버에서 단가·배달비·총액 계산함. 계산 결과는 INT 범위 내여야 함. 주문과 항목을 함께 저장하고 메뉴명·단가·배달 정보를 주문 당시 값으로 보존함. 결제 방식은 PAY_ON_DELIVERY로 지정함. 성공 후 07 상세 조회로 이동함.
 
 ### 응답
 
@@ -299,7 +246,7 @@ HTTP 201
 
 400 INVALID_REQUEST — 메뉴 소속 불일치·중복 메뉴·수량·주소·연락처·금액 범위 오류.
 
-## 08. 내 주문 목록 조회
+## 06. 내 주문 목록 조회
 
 **GET /api/orders**
 
@@ -309,7 +256,7 @@ HTTP 201
 
 본문·쿼리 없음.
 
-인증 회원의 주문만 orderId 내림차순으로 반환함. 주문이 없으면 orders는 빈 배열임. 각 항목 선택 시 09 상세 조회함.
+인증 회원의 주문만 orderId 내림차순으로 반환함. 주문이 없으면 orders는 빈 배열임. 각 항목 선택 시 07 상세 조회함.
 
 ### 응답
 
@@ -342,7 +289,7 @@ HTTP 200
 
 공통 오류 규약 적용함.
 
-## 09. 내 주문 상세·현재 상태 조회
+## 07. 내 주문 상세·현재 상태 조회
 
 **GET /api/orders/{orderId}**
 
@@ -391,7 +338,7 @@ HTTP 200
 
 404 ORDER_NOT_FOUND — 주문 없음 또는 본인 주문이 아님.
 
-## 10. 접수 전 주문 취소
+## 08. 접수 전 주문 취소
 
 **PATCH /api/orders/{orderId}/cancel**
 
@@ -418,9 +365,9 @@ HTTP 200
 
 404 ORDER_NOT_FOUND — 주문 없음 또는 본인 주문이 아님.
 
-409 ORDER_NOT_CANCELABLE — 취소 가능한 상태가 아님. “이미 접수되어 취소할 수 없어요” 등 안내 후 09 상세 재조회함.
+409 ORDER_NOT_CANCELABLE — 취소 가능한 상태가 아님. “이미 접수되어 취소할 수 없어요” 등 안내 후 07 상세 재조회함.
 
-## 11. 가게 주문 목록 조회
+## 09. 가게 주문 목록 조회
 
 **GET /api/owner/orders**
 
@@ -469,7 +416,7 @@ HTTP 200
 
 공통 오류 규약 적용함.
 
-## 12. 가게 주문 상세 조회
+## 10. 가게 주문 상세 조회
 
 **GET /api/owner/orders/{orderId}**
 
@@ -518,7 +465,7 @@ HTTP 200
 
 404 ORDER_NOT_FOUND — 운영 음식점의 주문이 아님 또는 주문 없음.
 
-## 13. 주문 접수
+## 11. 주문 접수
 
 **PATCH /api/owner/orders/{orderId}/accept**
 
@@ -545,9 +492,9 @@ HTTP 200
 
 404 ORDER_NOT_FOUND — 운영 음식점의 주문이 아님 또는 주문 없음.
 
-409 INVALID_ORDER_STATUS — 현재 상태에서 수행할 수 없는 동작임. “현재 주문 상태에서는 처리할 수 없어요” 안내 후 12 상세 재조회함.
+409 INVALID_ORDER_STATUS — 현재 상태에서 수행할 수 없는 동작임. “현재 주문 상태에서는 처리할 수 없어요” 안내 후 10 상세 재조회함.
 
-## 14. 배달 시작
+## 12. 배달 시작
 
 **PATCH /api/owner/orders/{orderId}/dispatch**
 
@@ -574,9 +521,9 @@ HTTP 200
 
 404 ORDER_NOT_FOUND — 운영 음식점의 주문이 아님 또는 주문 없음.
 
-409 INVALID_ORDER_STATUS — 현재 상태에서 수행할 수 없는 동작임. “현재 주문 상태에서는 처리할 수 없어요” 안내 후 12 상세 재조회함.
+409 INVALID_ORDER_STATUS — 현재 상태에서 수행할 수 없는 동작임. “현재 주문 상태에서는 처리할 수 없어요” 안내 후 10 상세 재조회함.
 
-## 15. 배달 완료
+## 13. 배달 완료
 
 **PATCH /api/owner/orders/{orderId}/complete**
 
@@ -603,4 +550,4 @@ HTTP 200
 
 404 ORDER_NOT_FOUND — 운영 음식점의 주문이 아님 또는 주문 없음.
 
-409 INVALID_ORDER_STATUS — 현재 상태에서 수행할 수 없는 동작임. “현재 주문 상태에서는 처리할 수 없어요” 안내 후 12 상세 재조회함.
+409 INVALID_ORDER_STATUS — 현재 상태에서 수행할 수 없는 동작임. “현재 주문 상태에서는 처리할 수 없어요” 안내 후 10 상세 재조회함.
