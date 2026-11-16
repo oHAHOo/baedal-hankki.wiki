@@ -5,13 +5,12 @@
 - 기본 경로: /api
 - 요청·응답 본문: application/json, UTF-8
 - 인증: Spring Security 세션 쿠키(JSESSIONID) 방식 가정함. 로그인 이후 쿠키를 함께 전송함.
-- 상태 변경 요청은 CSRF 토큰 검증 적용함. 토큰은 초기 HTML의 메타 태그로 제공하고 X-CSRF-TOKEN 헤더로 전달함. 로그인·로그아웃 후 갱신된 토큰 사용함.
 - 회원가입·로그인 외 API는 인증 필요함. CUSTOMER와 OWNER 권한은 서버에서 검증함.
 - 사장님 API는 현재 운영 음식점 1곳의 주문만 대상으로 함. 음식점 ID는 서버 설정으로 결정함.
 - 경로 ID는 양의 정수임. 필수 문자열은 공백만 입력할 수 없음. 명세에 없는 요청 필드는 허용하지 않음.
 - 금액은 원화 정수임. 상태는 PENDING / COOKING / DELIVERING / COMPLETED / CANCELED임.
 - 성공 응답은 아래 명세의 본문을 직접 반환함. 204 응답은 본문 없음.
-- 미인증은 401 UNAUTHENTICATED, 역할 불일치·CSRF 검증 실패는 403 FORBIDDEN임.
+- 미인증은 401 UNAUTHENTICATED, 역할 불일치는 403 FORBIDDEN임.
 - 고객의 타인 주문 접근은 404 ORDER_NOT_FOUND로 응답함.
 
 ### 공통 오류 형식
