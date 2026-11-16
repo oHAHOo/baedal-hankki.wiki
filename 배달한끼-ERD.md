@@ -3,8 +3,6 @@
 회원 로그인 기반 배달한끼 MVP의 데이터 구조 초안임. 음식점·메뉴·회원·주문·주문 항목의 **5개 엔티티**로 구성함.
 
 - [draw.io에서 ERD 화면 열기](https://app.diagrams.net/?nav=1#G1z-516Ifx56764tbBLPRSpg9zyqcgPgSI#%7B%22pageId%22%3A%22ECZ0l6v2ELJD4GHO5OXf%22%7D)
-- [배달한끼 MVP 범위](배달한끼-MVP범위)
-- [배달한끼 와이어프레임](배달한끼-와이어프레임)
 
 
 ## 1. 엔티티 관계
@@ -129,7 +127,7 @@ total_amount = items_amount + delivery_fee
 
 ## 5. 상태 코드 저장 방식
 
-orders.status는 아래 문자열 코드로 저장함. 상태별 동작과 전환 규칙은 [MVP 범위의 주문 상태](배달한끼-MVP범위#주문-상태)를 참조함.
+orders.status는 아래 문자열 코드로 저장함.
 
 | 저장값 | 의미 |
 | --- | --- |
