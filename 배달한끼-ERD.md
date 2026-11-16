@@ -4,7 +4,6 @@
 
 - 기준 버전: ERD v0.2 — 회원 로그인
 - [draw.io에서 ERD 화면 열기](https://app.diagrams.net/?nav=1#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fwiki%2FoHAHOo%2Fbaedal-hankki%2Fassets%2Fbaedal-hankki-erd.drawio)
-- [draw.io 원본 다운로드](https://raw.githubusercontent.com/wiki/oHAHOo/baedal-hankki/assets/baedal-hankki-erd.drawio) — draw.io에서 파일을 열어 편집 가능함.
 - [배달한끼 MVP 범위](배달한끼-MVP범위)
 - [배달한끼 와이어프레임](배달한끼-와이어프레임)
 
