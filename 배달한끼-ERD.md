@@ -3,7 +3,7 @@
 회원 로그인 기반 배달한끼 MVP의 데이터 구조 초안임. 음식점·메뉴·회원·주문·주문 항목의 **5개 엔티티**로 구성함.
 
 - 기준 버전: ERD v0.2 — 회원 로그인
-- [draw.io에서 ERD 화면 열기](https://app.diagrams.net/?nav=1#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fwiki%2FoHAHOo%2Fbaedal-hankki%2Fassets%2Fbaedal-hankki-erd.drawio)
+- [draw.io에서 ERD 화면 열기](https://drive.google.com/file/d/1z-516Ifx56764tbBLPRSpg9zyqcgPgSI/view?usp=sharing)
 - [배달한끼 MVP 범위](배달한끼-MVP범위)
 - [배달한끼 와이어프레임](배달한끼-와이어프레임)
 
