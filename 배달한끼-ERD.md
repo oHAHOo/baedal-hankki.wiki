@@ -43,7 +43,7 @@
 | created_at | TIMESTAMP | — | 가입 시각 |
 | updated_at | TIMESTAMP | — | 회원 정보 수정 시각 |
 
-Spring Security의 PasswordEncoder를 이용해 비밀번호를 해시 처리함. 로그인 아이디 정규화·대소문자 구분 정책은 구현 전 확정함.
+Spring Security의 PasswordEncoder를 이용해 비밀번호를 해시 처리함.
 
 회원의 주소는 별도 저장하지 않으며 배달 주소는 orders에 저장함.
 
