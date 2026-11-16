@@ -37,12 +37,12 @@ DB 제품은 미정이며 아래 타입은 설계 기준임. 실제 DDL·JPA 엔
 
 | 필드 | 타입 | 제약 | 설명 |
 | --- | --- | --- | --- |
-| id | BIGINT | PK | 회원 식별자임. |
-| login_id | VARCHAR(50) | UQ | 로그인 아이디임. 중복 저장 금지함. |
-| password_hash | VARCHAR(255) | — | 비밀번호 해시값임. 원문 저장 금지함. |
-| name | VARCHAR(100) | — | 회원 이름임. |
-| created_at | TIMESTAMP | — | 가입 시각임. |
-| updated_at | TIMESTAMP | — | 회원 정보 수정 시각임. |
+| id | BIGINT | PK | 회원 식별자 |
+| login_id | VARCHAR(50) | UQ | 로그인 아이디 (중복 불가) |
+| password_hash | VARCHAR(255) | — | 비밀번호 해시값 (원문 저장 금지) |
+| name | VARCHAR(100) | — | 회원 이름 |
+| created_at | TIMESTAMP | — | 가입 시각 |
+| updated_at | TIMESTAMP | — | 회원 정보 수정 시각 |
 
 Spring Security의 PasswordEncoder를 이용해 비밀번호를 해시 처리함. 로그인 아이디 정규화·대소문자 구분 정책은 구현 전 확정함.
 
@@ -54,11 +54,11 @@ Spring Security의 PasswordEncoder를 이용해 비밀번호를 해시 처리함
 
 | 필드 | 타입 | 제약 | 설명 |
 | --- | --- | --- | --- |
-| id | BIGINT | PK | 음식점 식별자임. |
-| name | VARCHAR(100) | — | 음식점 이름임. |
-| delivery_fee | INT | — | 현재 적용할 고정 배달비임. 0 이상이어야 함. |
-| created_at | TIMESTAMP | — | 생성 시각임. |
-| updated_at | TIMESTAMP | — | 수정 시각임. |
+| id | BIGINT | PK | 음식점 식별자 |
+| name | VARCHAR(100) | — | 음식점 이름 |
+| delivery_fee | INT | — | 현재 고정 배달비 (0 이상) |
+| created_at | TIMESTAMP | — | 생성 시각 |
+| updated_at | TIMESTAMP | — | 수정 시각 |
 
 ### 3.3 menu — 메뉴
 
@@ -66,13 +66,13 @@ Spring Security의 PasswordEncoder를 이용해 비밀번호를 해시 처리함
 
 | 필드 | 타입 | 제약 | 설명 |
 | --- | --- | --- | --- |
-| id | BIGINT | PK | 메뉴 식별자임. |
-| restaurant_id | BIGINT | FK → restaurant.id | 메뉴가 속한 음식점임. |
-| name | VARCHAR(100) | — | 현재 메뉴명임. |
-| price | INT | — | 현재 단가임. 0 이상이어야 함. |
-| is_active | BOOLEAN | — | 주문 가능한 메뉴인지 표시함. |
-| created_at | TIMESTAMP | — | 생성 시각임. |
-| updated_at | TIMESTAMP | — | 수정 시각임. |
+| id | BIGINT | PK | 메뉴 식별자 |
+| restaurant_id | BIGINT | FK → restaurant.id | 소속 음식점 식별자 |
+| name | VARCHAR(100) | — | 현재 메뉴명 |
+| price | INT | — | 현재 단가 (0 이상) |
+| is_active | BOOLEAN | — | 메뉴 주문 가능 여부 |
+| created_at | TIMESTAMP | — | 생성 시각 |
+| updated_at | TIMESTAMP | — | 수정 시각 |
 
 주문 생성 시 활성 메뉴인지 확인함. 기존 주문에서 참조하는 메뉴는 삭제 대신 is_active로 관리함.
 
@@ -82,19 +82,19 @@ Spring Security의 PasswordEncoder를 이용해 비밀번호를 해시 처리함
 
 | 필드 | 타입 | 제약 | 설명 |
 | --- | --- | --- | --- |
-| id | BIGINT | PK | 주문 식별자임. |
-| restaurant_id | BIGINT | FK → restaurant.id | 주문받는 음식점임. |
-| customer_id | BIGINT | FK → member.id | 주문한 회원임. |
-| status | VARCHAR(20) | — | 현재 주문 상태임. 생성 시 PENDING임. |
-| delivery_address | VARCHAR(255) | — | 주문 시 입력한 배달 주소임. |
-| address_detail | VARCHAR(255) | — | 주문 시 입력한 상세 주소임. |
-| contact_phone | VARCHAR(20) | — | 주문 시 입력한 연락처임. |
-| items_amount | INT | — | 주문 항목 금액의 합계임. |
-| delivery_fee | INT | — | 주문 당시 배달비임. |
-| total_amount | INT | — | 메뉴 합계와 배달비를 더한 총액임. |
-| payment_method | VARCHAR(20) | — | PAY_ON_DELIVERY로 고정함. |
-| created_at | TIMESTAMP | — | 주문 생성 시각임. |
-| updated_at | TIMESTAMP | — | 주문 수정 시각임. 상태 변경 시에도 갱신함. |
+| id | BIGINT | PK | 주문 식별자 |
+| restaurant_id | BIGINT | FK → restaurant.id | 주문 대상 음식점 식별자 |
+| customer_id | BIGINT | FK → member.id | 주문 회원 식별자 |
+| status | VARCHAR(20) | — | 현재 주문 상태 (초기값: PENDING) |
+| delivery_address | VARCHAR(255) | — | 주문 시 입력한 배달 주소 |
+| address_detail | VARCHAR(255) | — | 주문 시 입력한 상세 주소 |
+| contact_phone | VARCHAR(20) | — | 주문 시 입력한 연락처 |
+| items_amount | INT | — | 주문 항목 금액의 합계 |
+| delivery_fee | INT | — | 주문 당시 배달비 |
+| total_amount | INT | — | 총 주문 금액 (메뉴 합계 + 배달비) |
+| payment_method | VARCHAR(20) | — | 결제 방식 (고정값: PAY_ON_DELIVERY) |
+| created_at | TIMESTAMP | — | 주문 생성 시각 |
+| updated_at | TIMESTAMP | — | 주문 최종 수정 시각 (상태 변경 포함) |
 
 customer_id는 **로그인한 회원 ID로 서버에서 지정함**.
 
@@ -104,12 +104,12 @@ customer_id는 **로그인한 회원 ID로 서버에서 지정함**.
 
 | 필드 | 타입 | 제약 | 설명 |
 | --- | --- | --- | --- |
-| id | BIGINT | PK | 주문 항목 식별자임. |
-| order_id | BIGINT | FK → orders.id | 소속 주문임. |
-| menu_id | BIGINT | FK → menu.id | 원본 메뉴임. |
-| menu_name | VARCHAR(100) | — | 주문 당시 메뉴명임. |
-| unit_price | INT | — | 주문 당시 단가임. 0 이상이어야 함. |
-| quantity | INT | — | 주문 수량임. 1 이상이어야 함. |
+| id | BIGINT | PK | 주문 항목 식별자 |
+| order_id | BIGINT | FK → orders.id | 소속 주문 식별자 |
+| menu_id | BIGINT | FK → menu.id | 원본 메뉴 식별자 |
+| menu_name | VARCHAR(100) | — | 주문 당시 메뉴명 |
+| unit_price | INT | — | 주문 당시 단가 (0 이상) |
+| quantity | INT | — | 주문 수량 (1 이상) |
 
 menu_name과 unit_price를 별도 저장하므로, 이후 메뉴명·가격이 바뀌어도 기존 주문 내역은 유지됨. 항목 금액은 unit_price × quantity로 계산하며 별도 필드는 두지 않음.
 
