@@ -137,7 +137,7 @@
           <mxGeometry height="350" width="940" x="40" y="940" as="geometry" />
         </mxCell>
         <mxCell id="member" parent="1" style="swimlane;fontStyle=1;fontSize=18;startSize=36;horizontal=1;collapsible=0;fillColor=#EAF5EE;strokeColor=#6B9E78;align=left;spacingLeft=12;html=1;" value="member · 회원" vertex="1">
-          <mxGeometry height="204" width="400" x="-500" y="440" as="geometry" />
+          <mxGeometry height="232.0" width="400" x="-500" y="440" as="geometry" />
         </mxCell>
         <mxCell id="member_id" parent="member" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=12;fontSize=15;fontColor=#1F2937;html=1;" value="PK  id : BIGINT" vertex="1">
           <mxGeometry height="28" width="400" y="36" as="geometry" />
@@ -152,15 +152,15 @@
           <mxGeometry height="28" width="400" y="120" as="geometry" />
         </mxCell>
         <mxCell id="member_created" parent="member" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=12;fontSize=15;fontColor=#1F2937;html=1;" value="created_at : TIMESTAMP" vertex="1">
-          <mxGeometry height="28" width="400" y="148" as="geometry" />
+          <mxGeometry height="28" width="400" y="176.0" as="geometry" />
         </mxCell>
         <mxCell id="member_updated" parent="member" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=12;fontSize=15;fontColor=#1F2937;html=1;" value="updated_at : TIMESTAMP" vertex="1">
-          <mxGeometry height="28" width="400" y="176" as="geometry" />
+          <mxGeometry height="28" width="400" y="204.0" as="geometry" />
         </mxCell>
         <mxCell id="member_orders" edge="1" parent="1" source="member_id" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#6B7280;strokeWidth=1.5;startSize=14;endSize=14;" target="orders_customer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-      </root>
+      <mxCell id="member_role" value="role : VARCHAR(20) [CUSTOMER / OWNER]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=12;fontSize=15;fontColor=#1F2937;html=1;" vertex="1" parent="member"><mxGeometry x="0" y="148" width="400" height="28" as="geometry" /></mxCell></root>
     </mxGraphModel>
   </diagram>
 </mxfile>

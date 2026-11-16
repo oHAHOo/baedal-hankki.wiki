@@ -2,7 +2,7 @@
 
 회원 로그인 기반 배달한끼 MVP의 데이터 구조 초안임. 음식점·메뉴·회원·주문·주문 항목의 **5개 엔티티**로 구성함.
 
-- [draw.io에서 ERD 화면 열기](https://app.diagrams.net/?nav=1#G1z-516Ifx56764tbBLPRSpg9zyqcgPgSI#%7B%22pageId%22%3A%22ECZ0l6v2ELJD4GHO5OXf%22%7D)
+- [draw.io에서 ERD 화면 열기](https://app.diagrams.net/?nav=1#Uhttps%3A%2F%2Fraw.githubusercontent.com%2Fwiki%2FoHAHOo%2Fbaedal-hankki%2Fassets%2Fbaedal-hankki-erd.drawio)
 
 
 ## 1. 엔티티 관계
@@ -38,10 +38,13 @@
 | login_id | VARCHAR(50) | UQ | 로그인 아이디 (중복 불가) |
 | password_hash | VARCHAR(255) | — | 비밀번호 해시값 (원문 저장 금지) |
 | name | VARCHAR(100) | — | 회원 이름 |
+| role | VARCHAR(20) | — | 회원 역할 (CUSTOMER / OWNER, 기본값: CUSTOMER) |
 | created_at | TIMESTAMP | — | 가입 시각 |
 | updated_at | TIMESTAMP | — | 회원 정보 수정 시각 |
 
 Spring Security의 PasswordEncoder를 이용해 비밀번호를 해시 처리함.
+
+role은 문자열 Enum으로 저장함. 일반 회원가입은 CUSTOMER로 생성하며 OWNER는 사전 등록함. 클라이언트의 역할 지정·변경은 허용하지 않음.
 
 회원의 주소는 별도 저장하지 않으며 배달 주소는 orders에 저장함.
 
