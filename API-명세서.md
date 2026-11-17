@@ -7,7 +7,8 @@
 - 고객·사장님 계정은 사전 등록함.
 - 인증: Spring Security 세션 쿠키(JSESSIONID) 방식 가정함. 로그인 이후 쿠키를 함께 전송함.
 - 로그인 외 API는 인증 필요함. CUSTOMER와 OWNER 권한은 서버에서 검증함.
-- 사장님 API는 현재 운영 음식점 1곳의 주문만 대상으로 함. 음식점 ID는 서버 설정으로 결정함.
+- 사장님 API는 인증 회원 ID로 restaurant.owner_id를 조회하여 해당 음식점의 주문만 대상으로 함. 현재 계정당 음식점 한 곳으로 연결하며 app.restaurant-id 설정은 사용하지 않음.
+- 사장님 요청의 본문·쿼리에서 ownerId나 restaurantId를 받지 않음. OWNER 역할과 음식점 소유 관계를 서버에서 검증함.
 - 경로 ID는 양의 정수임. 필수 문자열은 공백만 입력할 수 없음. 명세에 없는 요청 필드는 허용하지 않음.
 - 금액은 원화 정수임. 상태는 PENDING / COOKING / DELIVERING / COMPLETED / CANCELED임.
 - 성공 응답은 아래 명세의 본문을 직접 반환함.
@@ -32,7 +33,7 @@ fieldErrors는 입력 검증 오류에만 포함함. 잘못된 JSON·타입·필
 
 - orderId·restaurantId·menuId: 양의 정수(Long)
 - price·unitPrice·itemAmount·itemsAmount·deliveryFee·totalAmount: 0 이상 정수(Integer), 원 단위
-- quantity: 1 이상 정수(Integer), pendingCount: 0 이상 정수(Integer)
+- quantity: 1 이상 정수(Integer), pendingCount: 0 이상 정수(Long)
 - role·status·paymentMethod: 문자열 코드
 - name·restaurantName·menuName·deliveryAddress·addressDetail·contactPhone: 문자열
 - menus·orders·items: 배열
@@ -228,7 +229,7 @@ HTTP 200
 }
 ```
 
-- restaurantId: 음식점 ID.
+- restaurantId: 주문 대상 음식점 ID. 존재하는 음식점을 조회하며 특정 ID로 제한하지 않음.
 - items: 1개 이상.
 - menuId: items 내 중복 불가.
 - quantity: 양의 정수.
@@ -240,7 +241,7 @@ HTTP 200
 - contactPhone: 저장·응답은 010-1234-5678 형식으로 정규화함.
 
 - customerId는 인증 회원으로 지정함.
-- 메뉴 소속·활성 여부 확인 후 서버에서 단가·배달비·총액 계산함.
+- 모든 메뉴가 요청한 restaurantId에 속하는지와 활성 여부를 확인한 후 서버에서 단가·배달비·총액 계산함.
 - 계산 결과는 INT 범위 내여야 함.
 - 주문과 항목을 함께 저장하고 메뉴명·단가·배달 정보를 주문 당시 값으로 보존함.
 - 결제 방식은 PAY_ON_DELIVERY로 지정함.
@@ -409,7 +410,7 @@ HTTP 200
 
 - 본문·쿼리 없음.
 
-- 운영 음식점의 전체 상태 주문을 orderId 내림차순으로 반환함.
+- 인증된 사장님에게 연결된 음식점의 전체 상태 주문을 orderId 내림차순으로 반환함.
 - 취소·완료 주문도 포함함.
 - pendingCount는 PENDING 주문 수임.
 - 주문이 없으면 orders는 빈 배열, pendingCount는 0임.
@@ -450,6 +451,8 @@ HTTP 200
 
 ### 오류
 
+- 404 RESTAURANT_NOT_FOUND — 인증된 사장님에게 연결된 음식점 없음. 기존 음식점의 owner_id 미설정도 포함함.
+
 - 공통 오류 규약 적용함.
 
 ## 10. 가게 주문 상세 조회
@@ -460,7 +463,7 @@ HTTP 200
 
 ### 요청
 
-- 경로: orderId — 운영 음식점 주문 ID.
+- 경로: orderId — 인증된 사장님에게 연결된 음식점의 주문 ID.
 - 본문·쿼리 없음.
 
 - 메뉴별 단가·수량·금액, 메뉴 합계·배달비·총액, 결제 방식, 배달 주소·상세 주소·연락처를 반환함.
@@ -501,6 +504,8 @@ HTTP 200
 
 ### 오류
 
+- 404 RESTAURANT_NOT_FOUND — 인증된 사장님에게 연결된 음식점 없음. 기존 음식점의 owner_id 미설정도 포함함.
+
 - 404 ORDER_NOT_FOUND — 운영 음식점의 주문이 아님 또는 주문 없음.
 
 ## 11. 주문 접수
@@ -511,7 +516,7 @@ HTTP 200
 
 ### 요청
 
-- 경로: orderId — 운영 음식점 주문 ID.
+- 경로: orderId — 인증된 사장님에게 연결된 음식점의 주문 ID.
 - 본문·쿼리 없음.
 
 - 현재 상태가 PENDING인 주문만 COOKING로 변경함.
@@ -530,6 +535,8 @@ HTTP 200
 
 ### 오류
 
+- 404 RESTAURANT_NOT_FOUND — 인증된 사장님에게 연결된 음식점 없음. 기존 음식점의 owner_id 미설정도 포함함.
+
 - 404 ORDER_NOT_FOUND — 운영 음식점의 주문이 아님 또는 주문 없음.
 
 - 409 INVALID_ORDER_STATUS — 현재 상태에서 수행할 수 없는 동작임.
@@ -543,7 +550,7 @@ HTTP 200
 
 ### 요청
 
-- 경로: orderId — 운영 음식점 주문 ID.
+- 경로: orderId — 인증된 사장님에게 연결된 음식점의 주문 ID.
 - 본문·쿼리 없음.
 
 - 현재 상태가 COOKING인 주문만 DELIVERING로 변경함.
@@ -562,6 +569,8 @@ HTTP 200
 
 ### 오류
 
+- 404 RESTAURANT_NOT_FOUND — 인증된 사장님에게 연결된 음식점 없음. 기존 음식점의 owner_id 미설정도 포함함.
+
 - 404 ORDER_NOT_FOUND — 운영 음식점의 주문이 아님 또는 주문 없음.
 
 - 409 INVALID_ORDER_STATUS — 현재 상태에서 수행할 수 없는 동작임.
@@ -575,7 +584,7 @@ HTTP 200
 
 ### 요청
 
-- 경로: orderId — 운영 음식점 주문 ID.
+- 경로: orderId — 인증된 사장님에게 연결된 음식점의 주문 ID.
 - 본문·쿼리 없음.
 
 - 현재 상태가 DELIVERING인 주문만 COMPLETED로 변경함.
@@ -593,6 +602,8 @@ HTTP 200
 ```
 
 ### 오류
+
+- 404 RESTAURANT_NOT_FOUND — 인증된 사장님에게 연결된 음식점 없음. 기존 음식점의 owner_id 미설정도 포함함.
 
 - 404 ORDER_NOT_FOUND — 운영 음식점의 주문이 아님 또는 주문 없음.
 

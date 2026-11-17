@@ -7,11 +7,11 @@
         <mxCell id="title" parent="1" style="text;align=left;fontSize=24;fontStyle=1;fontColor=#1F2937;html=1;" value="배달한끼 · MVP ERD" vertex="1">
           <mxGeometry height="40" width="940" x="40" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="legend" parent="1" style="text;align=left;fontSize=14;fontColor=#4B5563;html=1;" value="PK 기본키 · FK 외래키 · UQ 유일키 · 전 필드 NOT NULL&amp;nbsp;" vertex="1">
+        <mxCell id="legend" parent="1" style="text;align=left;fontSize=14;fontColor=#4B5563;html=1;" value="PK 기본키 · FK 외래키 · UQ 유일키 · owner_id NULL 허용 (논리 참조, DB FK 없음)" vertex="1">
           <mxGeometry height="30" width="940" x="40" y="65" as="geometry" />
         </mxCell>
         <mxCell id="restaurant" parent="1" style="swimlane;fontStyle=1;fontSize=18;startSize=36;horizontal=1;collapsible=0;fillColor=#EEF4FF;strokeColor=#8D7AB5;align=left;spacingLeft=12;html=1;" value="restaurant · 음식점" vertex="1">
-          <mxGeometry height="176" width="400" x="40" y="120" as="geometry" />
+          <mxGeometry height="204" width="400" x="40" y="120" as="geometry" />
         </mxCell>
         <mxCell id="restaurant_id" parent="restaurant" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=12;fontSize=15;fontColor=#1F2937;html=1;" value="PK  id : BIGINT" vertex="1">
           <mxGeometry height="28" width="400" y="36" as="geometry" />
@@ -160,7 +160,16 @@
         <mxCell id="member_orders" edge="1" parent="1" source="member_id" style="edgeStyle=entityRelationEdgeStyle;html=1;startArrow=ERmandOne;endArrow=ERzeroToMany;strokeColor=#6B7280;strokeWidth=1.5;startSize=14;endSize=14;" target="orders_customer">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-      <mxCell id="member_role" value="role : VARCHAR(20) [CUSTOMER / OWNER]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=12;fontSize=15;fontColor=#1F2937;html=1;" vertex="1" parent="member"><mxGeometry x="0" y="148" width="400" height="28" as="geometry" /></mxCell></root>
+        <mxCell id="member_role" value="role : VARCHAR(20) [CUSTOMER / OWNER]" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=12;fontSize=15;fontColor=#1F2937;html=1;" vertex="1" parent="member">
+          <mxGeometry x="0" y="148" width="400" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="restaurant_owner" parent="restaurant" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=12;fontSize=15;fontColor=#1F2937;html=1;" value="UQ owner_id : BIGINT (NULL 허용, 논리 참조)" vertex="1">
+          <mxGeometry height="28" width="400" y="176" as="geometry" />
+        </mxCell>
+        <mxCell id="member_restaurant_owner" edge="1" parent="1" source="member_id" target="restaurant_owner" value="소유 관계 (논리 참조)" style="edgeStyle=orthogonalEdgeStyle;html=1;dashed=1;startArrow=ERzeroToOne;endArrow=ERzeroToOne;strokeColor=#6B7280;strokeWidth=1.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
     </mxGraphModel>
   </diagram>
 </mxfile>
