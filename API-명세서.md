@@ -101,6 +101,7 @@ fieldErrors는 입력 검증 오류에만 포함함. 잘못된 JSON·타입·필
 | password | String | 예 | 공백만 입력 불가, 최대 100자. 원문 그대로 비교 |
 
 - 기존 계정 로그인을 위해 신규 가입의 아이디 정규식이나 비밀번호 최소 길이를 로그인에 강제하지 않음.
+- 로그인 비밀번호가 정상 UTF-8로 인코딩되지 않거나 72바이트를 초과하면 401 INVALID_CREDENTIALS로 처리함. DTO의 최대 100자 제한과 별도로 BCrypt의 비교 가능 범위를 확인함. 기존에 72바이트를 초과하는 비밀번호로 만들어진 계정도 이 정책에서는 인증이 거절됨.
 - 회원 조회와 PasswordEncoder.matches로 검증함. 존재하지 않는 아이디도 더미 해시와 비교하도록 구성함.
 
 ### 응답
@@ -123,7 +124,7 @@ HTTP 200
 | HTTP | code | 조건 | 화면 동작 |
 | --- | --- | --- | --- |
 | 400 | INVALID_REQUEST | 필수값 누락·길이 초과·잘못된 JSON·미정의 필드 | 해당 입력 확인 안내 |
-| 401 | INVALID_CREDENTIALS | 아이디 없음 또는 비밀번호 불일치 | A05 공통 로그인 실패 안내 |
+| 401 | INVALID_CREDENTIALS | 아이디 없음·비밀번호 불일치·UTF-8 인코딩 불가·72바이트 초과 | A05 공통 로그인 실패 안내 |
 | 500 | INTERNAL_ERROR | 예상하지 못한 서버 오류 | 처리 중 상태 해제 후 재시도 안내 |
 
 ```json
@@ -680,9 +681,11 @@ HTTP 200
 | loginId | String | 예 | 영문 소문자·숫자·밑줄 4~50자, `^[a-z0-9_]{4,50}$` |
 | password | String | 예 | 공백만 입력 불가, 8자 이상, UTF-8 인코딩 기준 72바이트 이하 |
 
+- name·loginId·password는 JSON 문자열이어야 함. 숫자·실수·불리언의 자동 문자열 변환은 400 INVALID_REQUEST로 처리함.
 - name·loginId·password 세 필드만 받음. role·passwordConfirm 등 미정의 필드는 400 INVALID_REQUEST로 처리함.
 - passwordConfirm은 화면에서 password와 일치하는지 확인하는 값임. 불일치하면 API 요청을 보내지 않음.
 - 비밀번호는 trim하거나 자르지 않고 검증한 원문을 PasswordEncoder로 해시하여 password_hash에 저장함.
+- 신규 비밀번호는 유효한 유니코드 문자열이어야 하며 UTF-8 인코딩이 불가능한 단독 surrogate 등은 400 INVALID_REQUEST로 처리함.
 - 신규 비밀번호는 문자 수와 UTF-8 바이트 길이를 각각 검증함. 한글·이모지는 한 문자에 여러 바이트가 필요할 수 있음.
 - 로그인 아이디 중복 여부를 확인하고 member.login_id UNIQUE 제약으로 동시 요청의 중복 생성을 최종 방어함.
 - 동시 저장에서 동일 loginId의 유일성 충돌이 발생하면 409 LOGIN_ID_ALREADY_EXISTS로 변환함.
