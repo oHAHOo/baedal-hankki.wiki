@@ -1,5 +1,7 @@
 # API 명세서
 
+온라인 결제 추가 계약은 [결제 시스템](결제-시스템)을 기준으로 한다. 결제 준비·승인·조회, 주문 상태 확장, 음식점의 paymentMethods와 내 주문 목록의 paymentMethod 추가 및 DB 설계를 포함한다. 현재 feature/ohahoo/payment 브랜치에 구현했으며 토스 실제 테스트 결제 검증은 남아 있다.
+
 회원가입·로그인은 [화면 및 플로우 설계](회원가입-로그인-설계)를 기준으로 명세한다. 14 회원가입은 신규 구현 예정이며, 01 로그인과 02 로그인 회원 조회는 현재 구현된 API다. 회원가입 규칙과 오류 코드는 구현 시 적용할 계약으로 작성했다.
 
 ## 공통 규약
@@ -12,7 +14,7 @@
 - 사장님 API는 인증 회원 ID로 restaurant.owner_id를 조회하여 해당 음식점의 주문만 대상으로 함. 현재 계정당 음식점 한 곳으로 연결하며 app.restaurant-id 설정은 사용하지 않음.
 - 사장님 요청의 본문·쿼리에서 ownerId나 restaurantId를 받지 않음. OWNER 역할과 음식점 소유 관계를 서버에서 검증함.
 - 경로 ID는 양의 정수임. 필수 문자열은 공백만 입력할 수 없음. 명세에 없는 요청 필드는 허용하지 않음.
-- 금액은 원화 정수임. 상태는 PENDING / COOKING / DELIVERING / COMPLETED / CANCELED임.
+- 금액은 원화 정수임. 주문 상태는 WAITING_PAYMENT / PENDING / COOKING / DELIVERING / COMPLETED / CANCELING / CANCELED임. 결제 상태는 별도 관리하며 [결제 시스템](결제-시스템)을 참고함.
 - 성공 응답은 아래 명세의 본문을 직접 반환함.
 - 미인증은 401 UNAUTHENTICATED, 역할 불일치는 403 FORBIDDEN임.
 - 고객의 타인 주문 접근은 404 ORDER_NOT_FOUND로 응답함.
@@ -77,6 +79,9 @@ fieldErrors는 입력 검증 오류에만 포함함. 잘못된 JSON·타입·필
 | 12 | [배달 시작](#12-배달-시작) | PATCH | `/api/owner/orders/{orderId}/dispatch` |
 | 13 | [배달 완료](#13-배달-완료) | PATCH | `/api/owner/orders/{orderId}/complete` |
 | 14 | [회원가입 — 구현 예정](#14-회원가입) | POST | `/api/auth/signup` |
+| 15 | [온라인 결제 준비](#15-온라인-결제-준비) | POST | `/api/orders/{orderId}/payments` |
+| 16 | [온라인 결제 승인](#16-온라인-결제-승인) | POST | `/api/orders/{orderId}/payments/confirm` |
+| 17 | [온라인 결제 조회](#17-온라인-결제-조회) | GET | `/api/orders/{orderId}/payments` |
 
 ## 01. 로그인
 
@@ -291,7 +296,7 @@ HTTP 200
 - 모든 메뉴가 요청한 restaurantId에 속하는지와 활성 여부를 확인한 후 서버에서 단가·배달비·총액 계산함.
 - 계산 결과는 INT 범위 내여야 함.
 - 주문과 항목을 함께 저장하고 메뉴명·단가·배달 정보를 주문 당시 값으로 보존함.
-- 결제 방식은 PAY_ON_DELIVERY로 지정함.
+- paymentMethod 생략·null은 PAY_ON_DELIVERY, ONLINE 지정 시 WAITING_PAYMENT로 생성함. 결제 승인 후 PENDING으로 전환함. [결제 시스템](결제-시스템)을 참고함.
 - 성공 후 07 상세 조회로 이동함.
 
 ### 응답
@@ -426,7 +431,7 @@ HTTP 200
 - 본문·쿼리 없음.
 
 - 본인 주문만 취소 가능함.
-- 현재 상태가 PENDING일 때만 취소 가능함.
+- 만나서 결제는 PENDING일 때 취소 가능함. 온라인 결제는 결제 대기 또는 PENDING에서 취소하며 CONFIRMING은 결과 확정이 필요함. 승인된 결제는 전액 취소하고 CANCELING 중에는 접수를 차단함. [결제 시스템](결제-시스템)을 참고함.
 - 성공 후 상태 표시 갱신함.
 
 ### 응답
@@ -741,3 +746,21 @@ HTTP 201 Created
 - [ ] 중복 아이디와 동시 가입에서 한 건만 생성되는지 검증
 - [ ] 가입 성공 201에 본문·인증 세션이 생성되지 않는지 확인
 - [ ] 새 계정 로그인과 GET /api/members/me까지 연결 검증
+
+## 15. 온라인 결제 준비
+
+POST `/api/orders/{orderId}/payments`
+
+본인 CUSTOMER 주문에 대한 결제 준비. 서버가 계산한 amount·providerOrderId·orderName·clientKey를 200으로 반환한다. 반복 호출은 같은 식별자를 반환한다. 상세 요청·응답·오류는 [결제 시스템](결제-시스템)을 참고한다.
+
+## 16. 온라인 결제 승인
+
+POST `/api/orders/{orderId}/payments/confirm`
+
+본문은 paymentKey·orderId(토스 주문번호)·amount이다. 본인 주문·저장 금액·결제사 응답 검증 후 PAID와 주문 PENDING을 함께 반영한다. 중복 요청은 같은 멱등키를 사용한다. 결과 불명확 시 같은 요청으로 재확인한다. 상세는 [결제 시스템](결제-시스템)을 참고한다.
+
+## 17. 온라인 결제 조회
+
+GET `/api/orders/{orderId}/payments`
+
+본인 결제의 orderId·providerOrderId·amount·status를 200으로 반환한다. 조회는 DB 상태만 반환하며 결제사 결과 복구는 동일 승인·취소 요청의 재시도로 수행한다. 상세는 [결제 시스템](결제-시스템)을 참고한다.
