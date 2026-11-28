@@ -764,3 +764,16 @@ POST `/api/orders/{orderId}/payments/confirm`
 GET `/api/orders/{orderId}/payments`
 
 본인 결제의 orderId·providerOrderId·amount·status를 200으로 반환한다. 조회는 DB 상태만 반환하며 결제사 결과 복구는 동일 승인·취소 요청의 재시도로 수행한다. 상세는 [결제 시스템](결제-시스템)을 참고한다.
+
+## 환불 정책 확장 구현
+
+feature/ohahoo/refund 브랜치의 추가 계약이다. 실제 토스 수신·승인·취소와 신규 MySQL 스키마 검증은 별도 확인이 필요하다.
+
+* 주문 생성에는 Idempotency-Key 헤더(영문·숫자·밑줄·하이픈 8~64자)가 필수다. 같은 구매 시도의 재요청은 같은 키를 사용한다. 같은 키·다른 내용은 409 IDEMPOTENCY_CONFLICT다.
+* CONFIRMING에서 취소 의사를 저장하고 자동 후속 취소한다. CANCELING에서는 주문 진행을 차단한다.
+* 주문 조회에 onHold, 결제 조회에 cancellationRequested가 추가된다.
+* 고객·가게 환불 요청: POST/GET /api/orders/{orderId}/refunds 및 /api/owner/orders/{orderId}/refunds
+* 운영자 API: /api/admin/refunds 아래 조회·approve·reject·reconcile·confirm-cash-return
+* 가게·운영자 알림: /api/owner/refund-alerts 및 /api/admin/refund-alerts
+* 토스 웹훅: POST /api/payments/webhooks/toss, 서명·시각 검증과 DB 영속 수신 후 응답
+* 상세 계약·응답·권한·설정·DB 변경은 [환불 구현 안내](환불-구현), 판단 기준은 [환불 정책](환불-정책)을 따른다.
